@@ -550,6 +550,8 @@ class Database:
                            component: str, component_type: str,
                            obtained: float, total: float):
         """Insert or replace a mark entry for a course component."""
+        if total <= 0 or obtained < 0:
+            raise ValueError("total must be positive and obtained must not be negative")
         with self._get_connection() as conn:
             conn.execute("""
             INSERT OR REPLACE INTO course_marks
