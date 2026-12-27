@@ -1,10 +1,15 @@
 import abc
 import logging
+import re
 import urllib.parse
 from typing import Optional
 import requests
 
 logger = logging.getLogger("odocust.whatsapp")
+
+def _normalize_phone_digits(phone: Optional[str]) -> str:
+    """Strip everything but digits; None/blank gives ''."""
+    return re.sub(r"\D", "", phone or "")
 
 class BaseWhatsAppNotifier(abc.ABC):
     @abc.abstractmethod
@@ -77,7 +82,7 @@ class CallMeBotWhatsAppNotifier(BaseWhatsAppNotifier):
         self.default_phone = default_phone
 
     def send_message(self, to_number: str, message: str) -> bool:
-        phone = (to_number or self.default_phone).replace("+", "").replace(" ", "").replace("-", "")
+        phone = _normalize_phone_digits(to_number or self.default_phone)
         if not phone or not self.api_key:
             logger.error("CallMeBot phone or API key missing.")
             return False
@@ -114,7 +119,10 @@ class GreenApiWhatsAppNotifier(BaseWhatsAppNotifier):
             logger.error("Green-API instance_id or api_token missing.")
             return False
 
-        clean_number = to_number.replace("+", "").replace(" ", "").replace("-", "")
+        clean_number = _normalize_phone_digits(to_number)
+        if not clean_number:
+            logger.error("Green-API recipient number is blank.")
+            return False
         chat_id = f"{clean_number}@c.us"
         url = f"https://api.green-api.com/waInstance{self.instance_id}/sendMessage/{self.api_token}"
 
