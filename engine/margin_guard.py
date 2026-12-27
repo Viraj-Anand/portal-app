@@ -13,6 +13,7 @@ Alert levels
 """
 
 import logging
+import math
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple
 
@@ -89,6 +90,9 @@ class MarginGuard:
 
         Returns a dict suitable for JSON serialisation.
         """
+        if not math.isfinite(sessional_total) or sessional_total <= 0:
+            raise ValueError("sessional_total must be a positive, finite number")
+
         # Marks needed in the FULL sessional to reach A boundary.
         marks_needed_for_A = (CUST_A_BOUNDARY / 100.0) * sessional_total
         if not entries:
