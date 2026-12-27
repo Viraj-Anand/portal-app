@@ -159,7 +159,7 @@ class TelegramNotifier(BaseWhatsAppNotifier):
                 return False
 
         # If CallMeBot Telegram user provided
-        user = (to_number or self.callmebot_username).lstrip("@")
+        user = (to_number or self.callmebot_username or "").lstrip("@")
         if user:
             encoded_text = urllib.parse.quote_plus(message)
             url = f"https://api.callmebot.com/text.php?user=@{user}&text={encoded_text}"
